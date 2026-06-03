@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A minimalist, elegant real-time password length validator.">
+    <title>Password Length Validator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <title>The Star Password game!</title>
+    <!-- Beautiful, rounded font that is easy for kids to read -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Colors and Layout --- */
+        body {
+            font-family: 'Fredoka', sans-serif;
+            /* Nice soft blue sky gradient background */
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        /* The white card box */
+        .card {
+            background-color: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+            border: 4px solid #eef2f7;
+        }
+        /* Large friendly titles */
+        h1 {
+            color: #4f46e5;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #6b7280;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+        /* Input field where the kid types */
+        .input-box {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 1.3rem;
+            font-family: inherit;
+            border: 3px solid #e0e7ff;
+            border-radius: 20px;
+            outline: none;
+            text-align: center;
+            color: #1e1b4b;
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+        }
+        .input-box:focus {
+            border-color: #4f46e5;
+            background-color: white;
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.15);
+        }
+        /* Row containing the stars */
+        .stars-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px 0;
+        }
+        /* Individual Star styling */
+        .star-icon {
+            width: 32px;
+            height: 32px;
+            fill: #e2e8f0; /* Default color: Grey star */
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        /* When a star is active, it turns yellow and pops out */
+        .star-icon.active {
+            fill: #fbbf24; /* Active color: Golden yellow */
+            transform: scale(1.3) rotate(15deg);
+            filter: drop-shadow(0 2px 5px rgba(251, 191, 36, 0.5));
+        }
+        /* Big feedback message */
+        .status-message {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 20px;
+            color: #ef4444; /* Default: Red color */
+            transition: all 0.3s ease;
+        }
+        /* When password is long enough, turn text green */
+        .status-message.success {
+            color: #10b981;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <article class="validator-card">
+            <header class="card-header">
+                <h1>Password Validator</h1>
+                <p>Enter a password to verify its length requirements.</p>
+            </header>
+            
+            <div class="input-group">
+                <label for="password-input">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password-input" placeholder="Enter password..." autocomplete="off" spellcheck="false">
+                    <button type="button" id="toggle-visibility" class="icon-btn" aria-label="Toggle password visibility">
+                        <!-- Eye Icon (Open) -->
+                        <svg class="eye-icon eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <!-- Eye Slashed Icon (Closed, hidden by default) -->
+                        <svg class="eye-icon eye-closed hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!-- Dynamic Length Status -->
+            <div class="status-container">
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                
+                <div class="status-rules">
+                    <div id="rule-length" class="rule-item">
+                        <span class="status-bullet"></span>
+                        <span class="rule-text">Must be at least 8 characters</span>
+                    </div>
+                    <span id="char-count" class="char-count">0 / 8 chars</span>
+                </div>
+            </div>
+        </article>
+    <main class="card">
+        <h1>The Star Game! ⭐</h1>
+        <p>Type letters to light up all 8 stars!</p>
+        <!-- Typing Box -->
+        <input type="text" id="typing-box" class="input-box" placeholder="Type here..." autocomplete="off">
+        <!-- 8 Gray Stars ready to glow -->
+        <div class="stars-container" id="stars-row">
+            <!-- Star 1 -->
+            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <!-- Star 2 -->
+            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <!-- Star 3 -->
+            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <!-- Star 4 -->
+            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <!-- Star 5 -->
+            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <!-- Star 6 -->
+            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <!-- Star 7 -->
+            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <!-- Star 8 -->
+            <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </div>
+        <!-- Happy / Sad message -->
+        <div id="text-result" class="status-message">Keep typing... ⛔</div>
+    </main>
+    <!-- JS Logic -->
+    <script src="script.js"></script>
+    <!-- JS code: written simply like a story -->
+    <script>
+        // 1. Find the typing box, the stars, and the text message
+        const typingBox = document.getElementById("typing-box");
+        const allStars = document.querySelectorAll(".star-icon");
+        const textResult = document.getElementById("text-result");
+        // 2. Listen to typing actions
+        typingBox.addEventListener("input", function() {
+            
+            // 3. Count how many letters are written
+            const letterCount = typingBox.value.length;
+            // 4. Turn stars yellow! 
+            // We look at each star one-by-one
+            allStars.forEach(function(star, index) {
+                // If we typed more than the star number, light it up!
+                if (letterCount > index) {
+                    star.classList.add("active");
+                } else {
+                    // Otherwise, keep the star grey
+                    star.classList.remove("active");
+                }
+            });
+            // 5. Tell the user if they won!
+            if (letterCount >= 8) {
+                // Success: Green color and happy text
+                textResult.textContent = "You did it! 🎉";
+                textResult.classList.add("success");
+            } else {
+                // Not enough: Red color and alert text
+                textResult.textContent = "Keep typing... ⛔";
+                textResult.classList.remove("success");
+            }
+        });
+    </script>
+</body>
+</html>
